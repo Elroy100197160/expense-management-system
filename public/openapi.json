@@ -1,0 +1,307 @@
+
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Expense Management System API",
+    "version": "1.0.0",
+    "description": "REST API for managing personal expenses. The application uses Sri Lankan Rupees (LKR) as its currency. The API supports listing, retrieving, creating, updating and deleting expenses. The implementation adapts the assignment's example currency field to the Sri Lankan context."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8002/api",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Expenses",
+      "description": "Expense management operations"
+    }
+  ],
+  "paths": {
+    "/expenses": {
+      "get": {
+        "tags": ["Expenses"],
+        "summary": "List expenses",
+        "description": "Returns all expenses. Optional search and expense type filters can be applied.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search expenses by description."
+          },
+          {
+            "name": "expense_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["Travel", "Food", "Other"]
+            },
+            "description": "Filter expenses by category."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Expenses retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Expenses"],
+        "summary": "Create an expense",
+        "description": "Creates a new expense after validating the submitted fields.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Expense created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error."
+          }
+        }
+      }
+    },
+    "/expenses/{expense}": {
+      "parameters": [
+        {
+          "name": "expense",
+          "in": "path",
+          "required": true,
+          "description": "The unique expense ID.",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": ["Expenses"],
+        "summary": "Retrieve one expense",
+        "responses": {
+          "200": {
+            "description": "Expense retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expense not found."
+          }
+        }
+      },
+      "put": {
+        "tags": ["Expenses"],
+        "summary": "Update an expense",
+        "description": "Updates one or more supplied expense fields.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Expense updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error."
+          },
+          "404": {
+            "description": "Expense not found."
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Expenses"],
+        "summary": "Delete an expense",
+        "responses": {
+          "200": {
+            "description": "Expense deleted successfully."
+          },
+          "404": {
+            "description": "Expense not found."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Expense": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-09"
+          },
+          "cost": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "example": 1500.00,
+            "description": "Expense amount in Sri Lankan Rupees (LKR)."
+          },
+          "description": {
+            "type": "string",
+            "example": "Bus Travel"
+          },
+          "expense_type": {
+            "type": "string",
+            "enum": ["Travel", "Food", "Other"],
+            "example": "Travel"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "cost",
+          "description",
+          "expense_type"
+        ]
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-09"
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "example": 1250.00,
+            "description": "Amount in LKR."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Lunch"
+          },
+          "expense_type": {
+            "type": "string",
+            "enum": ["Travel", "Food", "Other"]
+          }
+        },
+        "required": [
+          "date",
+          "cost",
+          "description",
+          "expense_type"
+        ]
+      },
+      "ExpenseUpdate": {
+        "type": "object",
+        "description": "At least one valid expense field must be supplied.",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "expense_type": {
+            "type": "string",
+            "enum": ["Travel", "Food", "Other"]
+          }
+        }
+      },
+      "ExpenseResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Expense retrieved successfully."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Expense"
+          }
+        }
+      },
+      "ExpenseListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            }
+          }
+        }
+      }
+    }
+  }
+}
